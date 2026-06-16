@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablica wynikow</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #03070a;
+            --panel: #0d131a;
+            --line: #222f3d;
+            --text: #f8fbff;
+            --muted: #9aa8b8;
+            --home: #00d084;
+            --away: #ffc43d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 28%),
+                var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .board {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 2vw;
+            align-items: stretch;
+            padding: clamp(16px, 3vw, 48px);
+        }
+
+        .team {
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(13, 19, 26, 0.94), rgba(7, 11, 15, 0.94));
+            display: grid;
+            grid-template-rows: auto 1fr;
+            align-items: center;
+            justify-items: center;
+            padding: clamp(16px, 3vw, 40px);
+        }
+
+        .team-label {
+            width: 100%;
+            color: var(--muted);
+            font-size: clamp(1.1rem, 4vw, 4.5rem);
+            font-weight: 950;
+            letter-spacing: 0.08em;
+            text-align: center;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+        }
+
+        .score {
+            align-self: center;
+            font-size: clamp(7rem, 27vw, 28rem);
+            line-height: 0.82;
+            font-weight: 950;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .home { color: var(--home); }
+        .away { color: var(--away); }
+
+        .separator {
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            font-size: clamp(3rem, 9vw, 8rem);
+            font-weight: 950;
+        }
+
+        @media (max-width: 760px) {
+            body { overflow: auto; height: auto; min-height: 100vh; }
+            .board {
+                min-height: 100vh;
+                height: auto;
+                grid-template-columns: 1fr;
+            }
+            .separator { display: none; }
+            .score { font-size: clamp(7rem, 42vw, 15rem); }
+        }
+    </style>
+</head>
+<body>
+    <div class="board">
+        <section class="team">
+            <div id="teamAName" class="team-label">GOSPODARZE</div>
+            <div id="scoreA" class="score home">0</div>
+        </section>
+        <div class="separator" aria-hidden="true">:</div>
+        <section class="team">
+            <div id="teamBName" class="team-label">GOSCIE</div>
+            <div id="scoreB" class="score away">0</div>
+        </section>
+    </div>
+
+    <script>
+        function refresh() {
+            fetch("/api/score")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("scoreA").textContent = data.team_a;
+                    document.getElementById("scoreB").textContent = data.team_b;
+                    document.getElementById("teamAName").textContent = data.team_a_name;
+                    document.getElementById("teamBName").textContent = data.team_b_name;
+                });
+        }
+
+        setInterval(refresh, 1000);
+        refresh();
+    </script>
+</body>
+</html>

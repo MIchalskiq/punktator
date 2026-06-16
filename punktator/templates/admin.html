@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel sterowania</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b0f14;
+            --panel: #151c24;
+            --line: #263240;
+            --text: #f6f8fb;
+            --muted: #9aa8b8;
+            --green: #00d084;
+            --yellow: #ffc43d;
+            --red: #ff5a66;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .page {
+            width: min(980px, calc(100% - 28px));
+            margin: 0 auto;
+            padding: 24px 0;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            letter-spacing: 0;
+        }
+
+        a, button {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--text);
+            background: var(--panel);
+            font: inherit;
+            font-weight: 850;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        a { padding: 11px 14px; }
+
+        .status {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .scorebox {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .label {
+            color: var(--muted);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            overflow-wrap: anywhere;
+        }
+
+        .score {
+            margin-top: 8px;
+            font-size: clamp(4rem, 18vw, 8rem);
+            line-height: 0.9;
+            font-weight: 950;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .home { color: var(--green); }
+        .away { color: var(--yellow); }
+        .sep { color: var(--muted); font-size: clamp(2.4rem, 8vw, 4rem); font-weight: 950; }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #101720;
+            padding: 16px;
+        }
+
+        h2 { margin: 0 0 14px; font-size: 1rem; color: var(--muted); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        button {
+            min-height: 64px;
+            padding: 12px;
+            font-size: 1.25rem;
+            transition: transform 120ms ease, border-color 120ms ease;
+        }
+
+        button:hover, a:hover { border-color: rgba(246, 248, 251, 0.42); }
+        button:active { transform: translateY(1px) scale(0.99); }
+
+        .plus { background: rgba(0, 208, 132, 0.16); border-color: rgba(0, 208, 132, 0.45); }
+        .minus { background: rgba(255, 90, 102, 0.15); border-color: rgba(255, 90, 102, 0.42); }
+        .reset { margin-top: 16px; width: 100%; background: rgba(255, 196, 61, 0.14); border-color: rgba(255, 196, 61, 0.42); }
+
+        @media (max-width: 720px) {
+            header { align-items: flex-start; flex-direction: column; }
+            .status, .controls { grid-template-columns: 1fr; }
+            .sep { display: none; }
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <header>
+        <h1>Panel sterowania</h1>
+        <a href="/display" target="_blank" rel="noopener">Otworz tablice</a>
+    </header>
+
+    <section class="status" aria-live="polite">
+        <div class="scorebox">
+            <div id="teamAName" class="label">GOSPODARZE</div>
+            <div id="scoreA" class="score home">0</div>
+        </div>
+        <div class="sep" aria-hidden="true">:</div>
+        <div class="scorebox">
+            <div id="teamBName" class="label">GOSCIE</div>
+            <div id="scoreB" class="score away">0</div>
+        </div>
+    </section>
+
+    <div class="controls">
+        <section class="panel">
+            <h2 id="teamATitle">GOSPODARZE</h2>
+            <div class="grid">
+                <button class="plus" onclick="change('team_a', 1)">+1</button>
+                <button class="plus" onclick="change('team_a', 2)">+2</button>
+                <button class="plus" onclick="change('team_a', 3)">+3</button>
+                <button class="minus" onclick="change('team_a', -1)">-1</button>
+            </div>
+        </section>
+        <section class="panel">
+            <h2 id="teamBTitle">GOSCIE</h2>
+            <div class="grid">
+                <button class="plus" onclick="change('team_b', 1)">+1</button>
+                <button class="plus" onclick="change('team_b', 2)">+2</button>
+                <button class="plus" onclick="change('team_b', 3)">+3</button>
+                <button class="minus" onclick="change('team_b', -1)">-1</button>
+            </div>
+        </section>
+    </div>
+
+    <button class="reset" onclick="resetScores()">Reset wyniku</button>
+</main>
+
+<script>
+    function updateUI(data) {
+        document.getElementById("scoreA").textContent = data.team_a;
+        document.getElementById("scoreB").textContent = data.team_b;
+        document.getElementById("teamAName").textContent = data.team_a_name;
+        document.getElementById("teamBName").textContent = data.team_b_name;
+        document.getElementById("teamATitle").textContent = data.team_a_name;
+        document.getElementById("teamBTitle").textContent = data.team_b_name;
+    }
+
+    async function change(team, delta) {
+        const response = await fetch("/api/update", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({team, delta})
+        });
+        updateUI(await response.json());
+    }
+
+    async function resetScores() {
+        if (!confirm("Zresetowac wynik meczu?")) return;
+        const response = await fetch("/api/reset", { method: "POST" });
+        updateUI(await response.json());
+    }
+
+    fetch("/api/score").then(res => res.json()).then(updateUI);
+</script>
+</body>
+</html>
